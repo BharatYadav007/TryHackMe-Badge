@@ -4,17 +4,17 @@ const { resolve } = require('node:path');
 const { test } = require('node:test');
 const { badgeStats, updateHtml, renderBadge } = require('./refresh-badge.cjs');
 
-const profile = { level: '4', league: 'Platinum', rooms: '67', badges: '6' };
+const profile = { level: '21', league: 'Diamond', rooms: '99', badges: '99' };
 
 test('maps TryHackMe profile fields and preserves the badge layout', async () => {
   const html = await readFile(resolve(__dirname, '../index.html'), 'utf8');
   const stats = badgeStats(profile);
-  assert.deepEqual(stats, { level: '[0x4][SEEKER]', league: 'Platinum', rooms: 67, badges: 6 });
+  assert.deepEqual(stats, { level: '[0x15][GRANDMASTER]', league: 'Diamond', rooms: 99, badges: 99 });
   const updated = updateHtml(html, stats);
-  assert.match(updated, /data-stat="level">\[0x4\]\[SEEKER\]</);
-  assert.match(updated, /title="Highest league">Platinum</);
-  assert.match(updated, /title="Completed rooms">67</);
-  assert.match(updated, /title="Earned badges">6</);
+  assert.match(updated, /data-stat="level">\[0x15\]\[GRANDMASTER\]</);
+  assert.match(updated, /title="Highest league">Diamond</);
+  assert.match(updated, /title="Completed rooms">99</);
+  assert.match(updated, /title="Earned badges">99</);
   const changedLeague = updateHtml(updated, badgeStats({ ...profile, league: ' sapphire ' }));
   assert.match(changedLeague, /title="Highest league">Sapphire</);
   assert.equal(updateHtml(updated, stats), updated);
