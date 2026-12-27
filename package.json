@@ -1,0 +1,11 @@
+{
+  "name": "tryhackme-badge",
+  "private": true,
+  "scripts": {
+    "refresh": "node scripts/refresh-badge.cjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
