@@ -1,43 +1,28 @@
 const { readFile, writeFile } = require('node:fs/promises');
 const { resolve } = require('node:path');
 
-const username = 'BharatYadav007';
-const profileUrl = new URL('https://tryhackme.com/api/v2/public-profile');
-profileUrl.searchParams.set('username', username);
+const leagues = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Sapphire', 'Ruby', 'Diamond'];
 const levels = [
   'NEOPHYTE', 'APPRENTICE', 'PATHFINDER', 'SEEKER', 'VISIONARY', 'VOYAGER',
   'ADEPT', 'HACKER', 'MAGE', 'WIZARD', 'MASTER', 'GURU', 'LEGEND', 'GUARDIAN',
   'TITAN', 'SAGE', 'VANGUARD', 'SHOGUN', 'ASCENDED', 'MYTHIC', 'GRANDMASTER',
 ];
 
-function badgeStats({ data } = {}) {
-  if (!data || data.username !== username || data.isPrivateProfile) {
-    throw new Error('No matching public TryHackMe profile in the response.');
-  }
-  const { level, totalPoints: points, completedRoomsNumber: rooms, badgesNumber: badges } = data;
-  const stats = { level, points, rooms, badges };
-  for (const [key, value] of Object.entries(stats)) {
-    if (!Number.isSafeInteger(value) || value < (key === 'level' ? 1 : 0)) {
-      throw new Error(`Missing or invalid profile field: ${key}.`);
+function badgeStats(inputs) {
+  const stats = {};
+  for (const key of ['level', 'rooms', 'badges']) {
+    const input = inputs[key]?.trim();
+    const value = Number(input);
+    if (!/^\d+$/.test(input ?? '') || !Number.isSafeInteger(value) || value < (key === 'level' ? 1 : 0)) {
+      throw new Error(`Enter a valid whole number for ${key}.`);
     }
+    stats[key] = value;
   }
+  const league = leagues.find((tier) => tier.toLowerCase() === inputs.league?.trim().toLowerCase());
+  if (!league) throw new Error(`Choose a highest league: ${leagues.join(', ')}.`);
+  const { level } = stats;
   const title = levels[level - 1];
-  return { ...stats, level: `[0x${level.toString(16).toUpperCase()}]${title ? `[${title}]` : ''}` };
-}
-
-async function loadProfile(fetchProfile = fetch) {
-  const response = await fetchProfile(profileUrl, {
-    headers: { accept: 'application/json' },
-    redirect: 'error',
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) {
-    throw new Error(`TryHackMe profile returned HTTP ${response.status}; the existing badge was not changed.`);
-  }
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('TryHackMe did not return profile JSON.');
-  }
-  return badgeStats(await response.json());
+  return { ...stats, league, level: `[0x${level.toString(16).toUpperCase()}]${title ? `[${title}]` : ''}` };
 }
 
 function updateHtml(html, stats) {
@@ -86,7 +71,12 @@ async function renderBadge(html) {
 async function main() {
   const htmlPath = resolve(__dirname, '../index.html');
   const pngPath = resolve(__dirname, '../assets/tryhackme-badge.png');
-  const stats = await loadProfile();
+  const stats = badgeStats({
+    level: process.env.BADGE_LEVEL,
+    league: process.env.BADGE_LEAGUE,
+    rooms: process.env.BADGE_ROOMS,
+    badges: process.env.BADGE_BADGES,
+  });
   const html = await readFile(htmlPath, 'utf8');
   const nextHtml = updateHtml(html, stats);
   if (html === nextHtml) {
@@ -99,7 +89,7 @@ async function main() {
   console.log('Updated the TryHackMe badge HTML and PNG.');
 }
 
-module.exports = { badgeStats, loadProfile, renderBadge, updateHtml };
+module.exports = { badgeStats, renderBadge, updateHtml };
 
 if (require.main === module) main().catch((error) => {
   console.error(error.message);

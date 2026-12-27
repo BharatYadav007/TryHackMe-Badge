@@ -10,10 +10,8 @@ Use this Markdown in your GitHub profile README:
 
 ## Refresh
 
-GitHub Actions checks the public profile at 12:00 UTC (noon) on the first day of each month, on the default branch. You can also run **Refresh TryHackMe badge** from the **Actions** tab. The workflow commits only changed stats and keeps the previous PNG if the profile request or render fails. The avatar and design stay as configured in `index.html`.
+Copy your level, highest league, completed rooms, and earned badges from your [TryHackMe profile](https://tryhackme.com/p/BharatYadav007). In GitHub, open **Actions > Refresh TryHackMe badge > Run workflow**, select the default branch, and enter those values. Enter the level in decimal (for example, `10` for `0xA`) and choose a league from the dropdown: [Bronze, Silver, Gold, Platinum, Sapphire, Ruby, or Diamond](https://help.tryhackme.com/en/articles/10517530-how-leagues-work).
 
-TryHackMe can block unattended requests to its public profile endpoint. If a run reports HTTP 429 or a bot check, the workflow cannot refresh from that runner. Run `npm ci`, `npx playwright install chromium`, and `npm run refresh` on a trusted machine with normal access to the public endpoint. These commands update local files only; commit and push those files to publish them.
+The workflow does not fetch your profile or run on a schedule. TryHackMe blocked the automated profile request with HTTP 429. The manual workflow commits only changed stats and keeps the previous PNG if validation or rendering fails. The avatar and design stay as configured in `index.html`.
 
-For a trusted private runner that can already access the endpoint normally, set the repository Actions variable `BADGE_RUNNER` to its dedicated label. Provision Chromium system dependencies first on Linux. Avoid attaching a self-hosted runner to a public repository; use the local commands above instead.
-
-Run `npm test` to check profile parsing and the HTML update. Set `TEST_RENDER=1` to include a Chromium render test that loads the badge's public image and font assets.
+Run `npm test` to check input validation and the HTML update. Set `TEST_RENDER=1` to include a Chromium render test that loads the badge's public image and font assets.
